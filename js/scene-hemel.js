@@ -68,8 +68,9 @@ function pasen(jaar) {
 
 /**
  * Welke feesten er op een datum (lokale tijd) in de stad te zien zijn:
- * Kerstmis van 1 december tot Driekoningen, carnaval (vastelaovend, van
- * zaterdag tot en met dinsdag, en de elfde van de elfde) en Koningsdag.
+ * Kerstmis van 1 december tot Driekoningen, oud en nieuw op 31 december en
+ * 1 januari, carnaval (vastelaovend, van zaterdag tot en met dinsdag, en de
+ * elfde van de elfde) en Koningsdag.
  */
 export function feesten(datum) {
   const j = datum.getFullYear();
@@ -80,6 +81,7 @@ export function feesten(datum) {
   const koningsdag = new Date(j, 3, 27).getDay() === 0 ? 26 : 27;
   return {
     kerst: m === 12 || (m === 1 && d <= 6),
+    oudEnNieuw: (m === 12 && d === 31) || (m === 1 && d === 1),
     carnaval: (dagenNaPasen >= -50 && dagenNaPasen <= -47) || (m === 11 && d === 11),
     koning: m === 4 && d === koningsdag
   };

@@ -224,3 +224,70 @@ export function tekenVogels(b, x, y, t) {
     b.px(vx + 1, vy - 1 + slag, c);
   }
 }
+
+// Vuurwerk voor oud en nieuw: pijlen die achter de skyline opstijgen en in de
+// lucht uiteenspatten in vonken. Zelflichtend, zodat het 's nachts helder blijft.
+const VUURWERK_KLEUREN = ['#ff4d6d', '#ffd35c', '#4cc9f0', '#b87cff', '#7ae582', '#ff9f1c'];
+const VUURWERK_SPOREN = [
+  { periode: 3.8, verschuiving: 0.4, xBasis: 0.22, rustigF: 0.46 },
+  { periode: 4.5, verschuiving: 2.1, xBasis: 0.52, rustigF: 0.62 },
+  { periode: 5.1, verschuiving: 3.6, xBasis: 0.78, rustigF: 0.36 },
+  { periode: 4.1, verschuiving: 1.3, xBasis: 0.37, rustigF: 0.18 }
+];
+
+export function tekenVuurwerk(b, W, t, donker) {
+  const { GROND } = maat;
+  const aantal = donker ? VUURWERK_SPOREN.length : 2;
+  const kern = licht('#fffffe');
+  const staart = licht('#ffd35c');
+  const gloed = licht('#ff9f1c');
+
+  for (let i = 0; i < aantal; i++) {
+    const spoor = VUURWERK_SPOREN[i];
+    const klok = rustig ? spoor.periode * (1 + spoor.rustigF) : t + spoor.verschuiving;
+    const ronde = Math.floor(klok / spoor.periode);
+    const f = (klok % spoor.periode) / spoor.periode;
+
+    const zaad = ronde * 17 + i * 31;
+    const dx = (((zaad * 29) % 19) - 9) * (W / 180);
+    const cx = Math.round(Math.max(14, Math.min(W - 14, W * spoor.xBasis + dx)));
+    const cy = Math.round(11 + ((zaad * 13) % Math.max(12, Math.min(24, GROND - 36))));
+    const kleur = licht(VUURWERK_KLEUREN[Math.abs(zaad) % VUURWERK_KLEUREN.length]);
+    const kleur2 = licht(VUURWERK_KLEUREN[Math.abs(zaad + 2) % VUURWERK_KLEUREN.length]);
+
+    if (f < 0.26) {
+      const p = f / 0.26;
+      const startY = GROND - 10;
+      const y = startY + (cy - startY) * p;
+      b.px(cx, y, kern);
+      b.px(cx, y + 1, staart);
+      if (p > 0.15) b.px(cx, y + 2, gloed);
+      if (p > 0.35 && Math.floor(f * 30) % 2 === 0) b.px(cx + (i & 1 ? 1 : -1), y + 3, staart);
+    } else if (f < 0.84) {
+      const p = (f - 0.26) / 0.58;
+      const straal = 2 + p * 11;
+      const zak = p * p * 4.5;
+      const spaken = 10;
+      if (p < 0.22) {
+        b.px(cx, cy, kern);
+        b.px(cx - 1, cy, staart);
+        b.px(cx + 1, cy, staart);
+        b.px(cx, cy - 1, staart);
+        b.px(cx, cy + 1, staart);
+      }
+      for (let k = 0; k < spaken; k++) {
+        if (p > 0.68 && (k + Math.floor(p * 18)) % 2 === 0) continue;
+        const hoek = (k / spaken) * Math.PI * 2 + (i & 1 ? 0.18 : 0);
+        const r = straal * (k & 1 ? 0.72 : 1);
+        const x = cx + Math.cos(hoek) * r;
+        const y = cy + Math.sin(hoek) * r + zak;
+        b.px(x, y, k & 1 ? kleur2 : kleur);
+        if (p < 0.55) {
+          const x2 = cx + Math.cos(hoek) * (r * 0.6);
+          const y2 = cy + Math.sin(hoek) * (r * 0.6) + zak * 0.5;
+          b.px(x2, y2, p < 0.28 ? kern : staart);
+        }
+      }
+    }
+  }
+}
