@@ -4,7 +4,7 @@
 // SnowWorld. Is het scherm breder — een gekantelde telefoon, een laptop — dan
 // komt de kerktoren erbij. Met het weer dat de meeste modellen
 // geven, de zon en de maan waar ze nu echt boven Heerlen staan, en Kerstmis,
-// carnaval en Koningsdag als het zover is.
+// oud en nieuw, carnaval en Koningsdag als het zover is.
 //
 // Alles wordt per pixel in een klein canvas getekend en met gehele factoren
 // opgeschaald, zodat elke pixel scherp blijft. De animatie loopt op twaalf
@@ -42,7 +42,8 @@ import {
   tekenWolk,
   tekenBallon,
   tekenVliegtuig,
-  tekenVogels
+  tekenVogels,
+  tekenVuurwerk
 } from './scene-figuren.js';
 
 // -------------------------------------------------------------------- weer
@@ -410,6 +411,7 @@ export function maakScene(canvas) {
       const geel = licht('#fff6c2');
       for (let i = 0; i < s.bliksem.length - 1; i++) b.lijn(...s.bliksem[i], ...s.bliksem[i + 1], geel);
     }
+    if (feest.oudEnNieuw) tekenVuurwerk(b, W, t, dag < 0.7);
 
     // De stad, met in de verte de terril met SnowWorld: vager, in de kleur van
     // de horizon, achter de heuvels.
@@ -434,6 +436,7 @@ export function maakScene(canvas) {
     tekenStraat(b, t, F.sneeuw, NAT.has(weer));
     if (feest.carnaval) tekenSlingers(b, 0, W, ['#d52b1e', '#ffd35c', '#2f8a3a'], F);
     else if (feest.koning) tekenSlingers(b, 0, W, ['#ff7f00', '#ff9d2e', '#ffffff', '#21468b'], F);
+    else if (feest.oudEnNieuw) tekenSlingers(b, 0, W, ['#ffd35c', '#ffffff', '#6fb7ff', '#ff758f'], F);
 
     if (weer === 'mist') {
       const nevel = kl('#c9ced4');
